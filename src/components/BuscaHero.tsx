@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { porCodigo, rotuloTipo, slug, type Imovel, type Negocio, type ResumoBairro } from "../lib/vitrine";
+import { porCodigo, rotuloTipo, slug, urlImovel, type Imovel, type Negocio, type ResumoBairro } from "../lib/vitrine";
 import { Icone } from "./Icone";
 
 const TIPOS = ["apartamento", "cobertura / penthouse", "casa", "flat", "sala", "andar corporativo", "loja"];
@@ -17,7 +17,7 @@ export function BuscaHero({ bairros, imoveis }: { bairros: ResumoBairro[]; imove
     // Código do imóvel vai direto para a ficha.
     if (/^[a-z]{2}\d{3,5}/i.test(t)) {
       const achado = porCodigo(imoveis, t) ?? imoveis.find((i) => i.codigo.startsWith(t.toUpperCase()));
-      if (achado) return navegar(`/imovel/${achado.codigo}`);
+      if (achado) return navegar(urlImovel(achado));
     }
     const bairro = bairros.find((b) => b.slug === slug(t));
     const p = new URLSearchParams();

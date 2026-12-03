@@ -146,9 +146,40 @@ export function slug(texto: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** AP1426_RVSAOC vira AP1426 (o código que a equipe e a Fernanda usam). */
+export function codigoCurto(codigo: string): string {
+  return codigo.split("_")[0].toUpperCase();
+}
+
+/**
+ * Endereço amigável da ficha: tipo, quartos, negócio, bairro, cidade e o código no fim.
+ * Ex.: /imovel/apartamento-3-quartos-para-alugar-copacabana-rio-de-janeiro-ap1426
+ * Nunca leva rua nem nome do prédio/condomínio: o endereço só chega ao cliente
+ * pelo analista, na confirmação da visita.
+ */
+export function urlImovel(i: Imovel): string {
+  const negocio =
+    i.finalidade === "locacao" ? "para alugar" : i.finalidade === "venda" ? "a venda" : "";
+  const quartos = i.quartos && !ehComercial(i) ? `${i.quartos} ${i.quartos === 1 ? "quarto" : "quartos"}` : "";
+  const partes = [rotuloTipo(i.tipo), quartos, negocio, i.bairro, i.cidade, codigoCurto(i.codigo)];
+  return `/imovel/${slug(partes.filter(Boolean).join(" "))}`;
+}
+
+/** Código do imóvel a partir do pedaço da URL: o código puro (AP1426, AP1426_RVSAOC) ou o fim do endereço amigável. */
+export function codigoDaUrl(trecho: string): string {
+  let t = trecho.trim();
+  try {
+    t = decodeURIComponent(t);
+  } catch {
+    /* % quebrado: segue como veio */
+  }
+  const m = t.match(/(?:^|-)([a-z]{2,3}\d{3,5})(?:_[a-z]+)?$/i);
+  return (m ? m[1] : t).toUpperCase();
+}
+
 export function porCodigo(lista: Imovel[], codigo: string) {
   const c = codigo.toUpperCase();
-  return lista.find((i) => i.codigo === c);
+  return lista.find((i) => i.codigo === c) ?? lista.find((i) => codigoCurto(i.codigo) === codigoCurto(c));
 }
 
 export interface ResumoBairro {
