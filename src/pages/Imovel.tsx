@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { CardImovel, Fatos } from "../components/CardImovel";
 import { FormLead } from "../components/FormLead";
 import { Galeria, VideoYoutube } from "../components/Galeria";
@@ -11,6 +11,7 @@ import { registrarVisita } from "../lib/visitas";
 import { useJsonLd, useSeo } from "../lib/seo";
 import {
   custoMensal,
+  codigoDaUrl,
   ehComercial,
   formatarArea,
   formatarPreco,
@@ -21,6 +22,7 @@ import {
   similares,
   slug,
   tituloImovel,
+  urlImovel,
   useVitrine,
   youtubeId,
   type Imovel as TImovel,
@@ -134,7 +136,9 @@ function CaixaContato({ i }: { i: TImovel }) {
 }
 
 export default function Imovel() {
-  const { codigo = "" } = useParams();
+  const { codigo: trecho = "" } = useParams();
+  const codigo = codigoDaUrl(trecho);
+  const local = useLocation();
   const estado = useVitrine();
   const { tem, alternar } = useFavoritos();
   const todos = estado.status === "ok" ? estado.vitrine.imoveis : [];
@@ -151,6 +155,7 @@ export default function Imovel() {
       ? `${rotuloTipo(i.tipo)} ${negocioTexto} em ${i.bairro}, ${i.cidade}. ${[i.area_util_m2 && formatarArea(i.area_util_m2), i.quartos && `${i.quartos} quartos`, i.vagas && `${i.vagas} vagas`].filter(Boolean).join(", ")}. Código ${i.codigo}.`
       : undefined,
     i?.fotos[0],
+    i ? urlImovel(i) : undefined,
   );
 
   const ld = useMemo(
@@ -160,7 +165,7 @@ export default function Imovel() {
             "@context": "https://schema.org",
             "@type": "RealEstateListing",
             name: titulo,
-            url: `https://patrimoveladm.com.br/imovel/${i.codigo}`,
+            url: `https://patrimoveladm.com.br${urlImovel(i)}`,
             image: i.fotos.slice(0, 5),
             datePosted: i.updated_at,
             offers: [
@@ -187,6 +192,8 @@ export default function Imovel() {
       </div>
     );
   }
+  // Link antigo (/imovel/AP1426_RVSAOC) ou endereço desatualizado: vai para o endereço amigável atual.
+  if (i && local.pathname !== urlImovel(i)) return <Navigate to={urlImovel(i) + local.search + local.hash} replace />;
   if (!i) return <NaoEncontrado mensagem={`Não encontramos o imóvel ${codigo.toUpperCase()}. Ele pode ter sido alugado ou vendido.`} />;
 
   const parecidos = similares(todos, i);

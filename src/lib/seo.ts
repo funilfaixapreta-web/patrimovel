@@ -14,7 +14,8 @@ function meta(nome: string, conteudo: string, atributo: "name" | "property" = "n
 }
 
 /** Título e descrição únicos por página. */
-export function useSeo(titulo: string, descricao = PADRAO_DESC, imagem?: string) {
+/** caminho: endereço canônico da página; sem ele, o endereço atual. */
+export function useSeo(titulo: string, descricao = PADRAO_DESC, imagem?: string, caminho?: string) {
   useEffect(() => {
     const completo = titulo.includes("Patrimóvel") ? titulo : `${titulo} | Patrimóvel ADM`;
     document.title = completo;
@@ -28,8 +29,8 @@ export function useSeo(titulo: string, descricao = PADRAO_DESC, imagem?: string)
       canon.rel = "canonical";
       document.head.appendChild(canon);
     }
-    canon.href = `https://patrimoveladm.com.br${window.location.pathname}`;
-  }, [titulo, descricao, imagem]);
+    canon.href = `https://patrimoveladm.com.br${caminho ?? window.location.pathname}`;
+  }, [titulo, descricao, imagem, caminho]);
 }
 
 export function useJsonLd(id: string, dados: object | null) {
