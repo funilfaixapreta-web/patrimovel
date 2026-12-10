@@ -60,6 +60,10 @@
   ],
   "rewrites": [
     {
+      "source": "/imovel/:trecho",
+      "destination": "/api/imovel-previa?trecho=:trecho"
+    },
+    {
       "source": "/((?!api/|img/|data/|assets/|favicon|apple-touch).*)",
       "destination": "/index.html"
     }
