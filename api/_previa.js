@@ -70,7 +70,9 @@ export function previa(i) {
   if (i.quartos && !ehComercial(i)) partes.push(`com ${i.quartos} ${i.quartos === 1 ? "quarto" : "quartos"}`);
   else if (i.area_util_m2) partes.push(`de ${area(i.area_util_m2)}`);
   const negocio = [serveParaAlugar(i) && "para alugar", serveParaComprar(i) && "à venda"].filter(Boolean).join(" e ");
-  const titulo = `${partes.join(" ")}${negocio ? ` ${negocio}` : ""}${i.bairro ? ` em ${i.bairro}` : ""}`;
+  // 14/12: o título cadastrado no CRM (igual ao do site e dos portais); sem ele, o padrão.
+  const doCrm = (i.titulo ?? "").replace(/\s+/g, " ").replace(/[\s|,;:–-]+$/, "").trim();
+  const titulo = doCrm.length >= 10 ? doCrm : `${partes.join(" ")}${negocio ? ` ${negocio}` : ""}${i.bairro ? ` em ${i.bairro}` : ""}`;
 
   const valores = [
     serveParaAlugar(i) && `Aluguel ${brl.format(i.valor_locacao)}/mês`,

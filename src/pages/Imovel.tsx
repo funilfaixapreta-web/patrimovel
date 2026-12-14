@@ -21,6 +21,7 @@ import {
   serveParaComprar,
   similares,
   slug,
+  tituloDoCrm,
   tituloImovel,
   urlImovel,
   useVitrine,
@@ -150,7 +151,8 @@ export default function Imovel() {
   const negocioTexto = i ? [serveParaAlugar(i) && "para alugar", serveParaComprar(i) && "à venda"].filter(Boolean).join(" e ") : "";
 
   useSeo(
-    i ? `${titulo} ${negocioTexto} · ${i.codigo}` : "Imóvel",
+    // Título do CRM já diz o negócio quando a equipe quis; o padrão ganha "à venda"/"para alugar".
+    i ? (tituloDoCrm(i) ? `${titulo} · ${i.codigo}` : `${titulo} ${negocioTexto} · ${i.codigo}`) : "Imóvel",
     i
       ? `${rotuloTipo(i.tipo)} ${negocioTexto} em ${i.bairro}, ${i.cidade}. ${[i.area_util_m2 && formatarArea(i.area_util_m2), i.quartos && `${i.quartos} quartos`, i.vagas && `${i.vagas} vagas`].filter(Boolean).join(", ")}. Código ${i.codigo}.`
       : undefined,
