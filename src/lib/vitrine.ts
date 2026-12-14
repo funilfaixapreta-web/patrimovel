@@ -128,8 +128,22 @@ export function rotuloTipo(tipo: string | null, plural = false): string {
   return plural ? cap + "s" : cap;
 }
 
-/** Título curto e consistente para card e ficha (os títulos do CRM variam muito). */
+/**
+ * 14/12: título cadastrado no CRM, limpo (espaços repetidos e separador solto no fim).
+ * É o mesmo título que vai para o ZAP, o Viva Real e a OLX. Abaixo de 10 letras
+ * (vazio ou só "Apartamento") não conta: o site monta o título padrão.
+ */
+export function tituloDoCrm(i: Pick<Imovel, "titulo">): string | null {
+  const t = (i.titulo ?? "").replace(/\s+/g, " ").replace(/[\s|,;:–-]+$/, "").trim();
+  return t.length >= 10 ? t : null;
+}
+
+/** Título do card e da ficha: o do CRM; sem ele, um padrão com tipo, quartos (ou área) e bairro. */
 export function tituloImovel(i: Imovel): string {
+  return tituloDoCrm(i) ?? tituloPadrao(i);
+}
+
+function tituloPadrao(i: Imovel): string {
   const tipo = rotuloTipo(i.tipo);
   const partes = [tipo];
   if (i.quartos && !ehComercial(i)) partes.push(`com ${i.quartos} ${i.quartos === 1 ? "quarto" : "quartos"}`);

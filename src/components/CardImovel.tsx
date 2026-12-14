@@ -75,7 +75,7 @@ export function CardImovel({ i, negocio, prioridade = false }: { i: Imovel; nego
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
         <div>
-          <h3 className="text-[17px] font-semibold leading-snug">
+          <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug">
             <Link to={urlImovel(i)} className="after:absolute after:inset-0 after:content-['']">
               {tituloImovel(i)}
             </Link>
